@@ -6,7 +6,6 @@ import entities.Instructor;
 import entities.Student;
 import java.util.ArrayList;
 import java.util.Objects;
-import java.util.UUID;
 import useCases.CourseUseCase;
 import useCases.GradingUseCase;
 import useCases.InstructorUseCase;
@@ -55,8 +54,4 @@ public class GradingSystem {
         Objects.requireNonNull(value, name + " cannot be null");
         if (!collection.contains(value)) collection.add(value);
     }
-    //methods that mutate the system directly through the usecases
-    public Student getStudentById(UUID id) { return studentUseCase.getStudentById(id); }
-    public void addStudent(Student student) { studentUseCase.addStudent(student); }
-    public void editStudent(Student student) { studentUseCase.editStudent(student); }
 }
