@@ -148,4 +148,17 @@ public class Course {
     public void removeEnrollment(Enrollment enrollment) {
         enrollments.remove(enrollment);
     }
+    // package-private: only Student.takeCourse (same package) should call this
+    void addEnrollment(Enrollment enrollment) {
+        if (enrollment == null) {
+            throw new IllegalArgumentException("Enrollment cannot be null");
+        }
+        if (!this.equals(enrollment.getCourse())) {
+            throw new IllegalArgumentException("Enrollment belongs to a different course");
+        }
+        if (enrollments.contains(enrollment)) {
+            throw new IllegalStateException("Enrollment already added to " + courseTitle);
+        }
+        enrollments.add(enrollment);
+    }
 }

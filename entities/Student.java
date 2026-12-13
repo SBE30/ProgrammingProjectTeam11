@@ -63,7 +63,7 @@ public class Student extends Person {
         for (Enrollment e : enrollments) {
             Grade g = e.getGrade();
             if (e.isActive() && g != null) {
-                int hours = e.getCourse().getHours();
+                int hours = e.getCourse().getCreditHours();
                 totalPoints += g.getPoints() * hours;
                 totalHours += hours;
             }
@@ -85,7 +85,7 @@ public class Student extends Person {
 
         Enrollment enrollment = new Enrollment(this, course);   // created here
         enrollments.add(enrollment);
-        creditHoursEnrolled += course.getHours();
+        creditHoursEnrolled += course.getCreditHours();
         course.addEnrollment(enrollment);                       // the course keeps its own list too
     }
 
@@ -101,7 +101,7 @@ public class Student extends Person {
 
         enrollment.dropCourse(course);   // throws if the deadline passed
 
-        creditHoursEnrolled = Math.max(0, creditHoursEnrolled - course.getHours());
+        creditHoursEnrolled = Math.max(0, creditHoursEnrolled - course.getCreditHours());
         // the withdrawn enrollment stays in both lists as history; isActive() filters it out
     }
 

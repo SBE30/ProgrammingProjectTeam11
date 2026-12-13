@@ -9,13 +9,13 @@ public class Enrollment {
 
     public static final String ACTIVE = "ACTIVE";
     public static final String WITHDRAWN = "WITHDRAWN";
-    private static final int WITHDRAW_PERIOD_DAYS = 14;   // bonus: withdraw timeline
+    private static final int WITHDRAW_PERIOD_DAYS = 14;   
 
     private final UUID enrollmentId;
     private final Student student;
     private Course course;
     private LocalDate date;
-    private Grade grade;                    // "grades: Grade" in the UML; null until graded
+    private Grade grade;                    // null until graded
     private String enrollmentStatus;
     private LocalDate withdrawDeadline;
     private final ArrayList<Assessment> gradedAssessments = new ArrayList<>();
@@ -113,7 +113,7 @@ public class Enrollment {
     public LocalDate getWithdrawDeadline() { return withdrawDeadline; }
     public Enrollment getEnrollInfo() { return this; }
     public boolean isActive() {
-    return ACTIVE.equals(enrollmentStatus);   // or: enrollmentStatus == EnrollmentStatus.ACTIVE
+    return ACTIVE.equals(enrollmentStatus); 
 }
 
     @Override

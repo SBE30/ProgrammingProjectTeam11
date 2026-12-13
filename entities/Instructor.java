@@ -1,4 +1,8 @@
 package entities;
+import enums.AcademicTitle;
+import enums.Grade;
+import enums.Role;
+import exceptions.StudentNotFoundException;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -12,7 +16,7 @@ public class Instructor extends Person {
     public Instructor(String name, String email, String phone, String password,
                       AcademicTitle title, String dept) {
         
-        super(name, email, phone, password);
+        super(name, email, phone, Role.INSTRUCTOR, password);
 
         this.title = title;
         this.dept = dept;
@@ -58,7 +62,7 @@ public class Instructor extends Person {
         if (course == null) {
             throw new IllegalArgumentException("Course cannot be null.");
         }
-        return new ArrayList<>(course.getStudentsInCourse(course));
+        return new ArrayList<>(course.getStudentsInCourse());
     }
 
     public Grade getGrade(UUID studentId, Course course) throws StudentNotFoundException {
