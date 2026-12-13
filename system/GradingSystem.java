@@ -1,11 +1,11 @@
-package ProgrammingProjectTeam11.system;
+package system;
 
 import java.util.ArrayList;
 import java.util.Objects;
-import ProgrammingProjectTeam11.entities.Adminstrator;
-import ProgrammingProjectTeam11.entities.Course;
-import ProgrammingProjectTeam11.entities.Instructor;
-import ProgrammingProjectTeam11.entities.Student;
+import entities.Adminstrator;
+import entities.Course;
+import entities.Instructor;
+import entities.Student;
 
 /** Holds the in-memory collections managed by the grading system. */
 public class GradingSystem {

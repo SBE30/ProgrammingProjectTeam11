@@ -1,21 +1,42 @@
-package ProgrammingProjectTeam11.useCases;
+package usecases;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
-import ProgrammingProjectTeam11.entities.Course;
-import ProgrammingProjectTeam11.entities.Student;
-import ProgrammingProjectTeam11.enums.Grade;
-import ProgrammingProjectTeam11.system.GradingSystem;
 
-/** Queries student and course performance from a grading system. */
+import entities.Course;
+import entities.Student;
+import enums.Grade;
+import exceptions.CourseNotFoundException;
+import exceptions.StudentNotFoundException;
+
+/** Queries student and course performance from the lists GradingSystem owns. */
 public class StatisticsUseCase {
-    private final GradingSystem gradingSystem;
+    private final ArrayList<Student> students;   // same list objects GradingSystem owns
+    private final ArrayList<Course> courses;
 
-    public StatisticsUseCase(GradingSystem gradingSystem) {
-        this.gradingSystem = Objects.requireNonNull(gradingSystem, "gradingSystem is null");
+    public StatisticsUseCase(ArrayList<Student> students, ArrayList<Course> courses) {
+        this.students = Objects.requireNonNull(students, "students is null");
+        this.courses = Objects.requireNonNull(courses, "courses is null");
     }
+
+    // ---------- UML signatures (look up by id or code, then delegate) ----------
+
+    public String getStudentTranscript(UUID studentId) {
+        return getStudentTranscript(findStudent(studentId));
+    }
+
+    public ArrayList<Student> getTopStudents(String courseCode, int n) {
+        return getTopStudents(findCourse(courseCode), n);
+    }
+
+    public double getGPA(UUID studentId) {
+        return getGPA(findStudent(studentId));
+    }
+
+    // ---------- methods ----------
 
     public String getStudentTranscript(Student student) {
         Objects.requireNonNull(student, "student is null");
@@ -32,8 +53,9 @@ public class StatisticsUseCase {
         }
         return transcript.toString();
     }
+
     public ArrayList<Student> getStudentsAtRisk() {
-        return gradingSystem.getStudents().stream()
+        return students.stream()
                 .filter(student -> student.getGPA() < 2.0)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -42,11 +64,10 @@ public class StatisticsUseCase {
         if (n <= 0 || course == null) {
             return new ArrayList<>();
         }
-        return course.getStudentsInCourse(course).stream()
+        return course.getStudentsInCourse().stream()
                 .sorted(Comparator.comparingDouble(Student::getGPA).reversed())
                 .limit(n)
                 .collect(Collectors.toCollection(ArrayList::new));
-        }
     }
 
     public double getGPA(Student student) {
@@ -56,9 +77,25 @@ public class StatisticsUseCase {
 
     public String getStatsByCourse(Course course) {
         Objects.requireNonNull(course, "course cannot be null");
-        ArrayList<Student> students = course.getStudentsInCourse(course);
-        double averageGpa = students.stream().mapToDouble(Student::getGPA).average().orElse(0.0);
+        ArrayList<Student> enrolled = course.getStudentsInCourse();
+        double averageGpa = enrolled.stream().mapToDouble(Student::getGPA).average().orElse(0.0);
         return String.format("%s (%s): %d students, average GPA %.2f",
-                course.getCourseTitle(), course.getCourseCode(), students.size(), averageGpa);
+                course.getCourseTitle(), course.getCourseCode(), enrolled.size(), averageGpa);
+    }
+
+    // ---------- lookups ----------
+
+    private Student findStudent(UUID id) {
+        for (Student s : students) {
+            if (s.getId().equals(id)) return s;
+        }
+        throw new StudentNotFoundException("Student not found: " + id);
+    }
+
+    private Course findCourse(String code) {
+        for (Course c : courses) {
+            if (c.getCourseCode().equals(code)) return c;
+        }
+        throw new CourseNotFoundException("Course not found: " + code);
     }
 }

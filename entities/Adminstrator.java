@@ -1,8 +1,8 @@
-package ProgrammingProjectTeam11.entities;
+package entities;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import ProgrammingProjectTeam11.system.GradingSystem;
+import system.GradingSystem;
 
 public class Adminstrator extends Person {
     private final GradingSystem gradingSystem;
