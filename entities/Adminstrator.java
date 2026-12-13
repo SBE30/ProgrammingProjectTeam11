@@ -75,7 +75,7 @@ public class Adminstrator extends Person {
         return info;
     }
 
-    // unlinks the course from its instructor; CourseUseCase removes it from the list
+    // unlinks the course from its instructor
     public void deleteCourse(Course course) {
         Objects.requireNonNull(course, "course is null");
         Instructor instructor = course.getInstructor();
