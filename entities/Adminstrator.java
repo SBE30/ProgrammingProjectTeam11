@@ -1,14 +1,20 @@
 package entities;
+
+import enums.Role;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import system.GradingSystem;
 
 public class Adminstrator extends Person {
-    private final GradingSystem gradingSystem;
 
-    public Adminstrator(GradingSystem gradingSystem) {
-        this.gradingSystem = Objects.requireNonNull(gradingSystem, "gradingSystem is null");
+    public Adminstrator(String name, String email, String phone, String password) {
+        super(name, email, phone, Role.ADMINISTRATOR, password);
+    }
+
+    @Override
+    public Role getRole() {
+        return Role.ADMINISTRATOR;
     }
 
     public void setInstructor(Instructor instructor, Course course) {
@@ -34,12 +40,13 @@ public class Adminstrator extends Person {
         };
     }
 
+    // unlinks the instructor from his courses; InstructorUseCase removes him from the list
     public void withdrawInstructor(Instructor instructor) {
         Objects.requireNonNull(instructor, "instructor is null");
-        for (Course course : new ArrayList<>(instructor.getCourses())) {
+        for (Course course : new ArrayList<>(instructor.getCoursesTaughtBy())) {
             course.setInstructor(null);
         }
-        gradingSystem.removeInstructor(instructor);
+        instructor.getCoursesTaughtBy().clear();
     }
 
     public String[] getCourseInfo(Course course) {
@@ -47,22 +54,34 @@ public class Adminstrator extends Person {
         return new String[]{
                 "Course code: " + course.getCourseCode(),
                 "Course title: " + course.getCourseTitle(),
-                "Instructor: " + (course.getInstructor() == null ? "None" : course.getInstructor().getName()),
-                "Students: " + course.getStudentsInCourse(course).stream()
+                "Instructor: " + course.getInstructorName(),
+                "Students: " + course.getStudentsInCourse().stream()
                         .map(student -> student.getName() + " (" + student.getId() + ")")
                         .collect(Collectors.joining(", ")),
-                "Credit hours: " + course.getHours(),
-                "Grade: " + course.getGrade(),
+                "Credit hours: " + course.getCreditHours(),
                 "Assessments: " + course.getAllAssessments().stream()
-                        .map(assessment -> assessment.getTitle() + " (weight: " + assessment.getWeight() + ", deadline: " + assessment.getDeadline() + ")")
+                        .map(a -> a.getTitle() + " (weight: " + a.getWeight() + ", deadline: " + a.getDeadline() + ")")
                         .collect(Collectors.joining(", "))
         };
     }
-    public ArrayList<Course> getAllCoursesInfo() {
-        return gradingSystem.getAllCourses();
+
+    // the caller passes the list (CourseUseCase has it); the admin only formats it
+    public List<String[]> getAllCoursesInfo(List<Course> courses) {
+        Objects.requireNonNull(courses, "courses is null");
+        List<String[]> info = new ArrayList<>();
+        for (Course course : courses) {
+            info.add(getCourseInfo(course));
+        }
+        return info;
     }
+
+    // unlinks the course from its instructor; CourseUseCase removes it from the list
     public void deleteCourse(Course course) {
         Objects.requireNonNull(course, "course is null");
-        gradingSystem.removeCourse(course);
+        Instructor instructor = course.getInstructor();
+        if (instructor != null) {
+            instructor.getCoursesTaughtBy().remove(course);
+        }
+        course.setInstructor(null);
     }
 }

@@ -1,16 +1,15 @@
-package usecases;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.stream.Collectors;
+package useCases;
 
 import entities.Course;
 import entities.Student;
 import enums.Grade;
 import exceptions.CourseNotFoundException;
 import exceptions.StudentNotFoundException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Queries student and course performance from the lists GradingSystem owns. */
 public class StatisticsUseCase {

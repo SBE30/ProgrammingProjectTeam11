@@ -1,10 +1,9 @@
 package useCases;
 
-import java.util.ArrayList;
-
 import entities.Course;
-import exceptions.CourseNotFoundException;
 import enums.Grade;
+import exceptions.CourseNotFoundException;
+import java.util.ArrayList;
 
 public class CourseUseCase {
     private final ArrayList<Course> courses;   // the same list object GradingSystem owns
