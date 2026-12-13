@@ -1,32 +1,73 @@
 package useCases;
 
-import system.GradingSystem;
+import java.util.ArrayList;
+
 import entities.Course;
 import exceptions.CourseNotFoundException;
 import enums.Grade;
 
-public class CourseUseCase extends GradingSystem{
-    public void addCourse(Course course){
-        super.courses.add(course);
+public class CourseUseCase {
+    private final ArrayList<Course> courses;   // the same list object GradingSystem owns
+
+    public CourseUseCase(ArrayList<Course> courses) {
+        this.courses = courses;
     }
 
-    public void removeCourse(Course course){
-        super.courses.remove(course);
+    public void addCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course cannot be null");
+        }
+        if (getCourse(course.getCourseCode()) != null) {
+            throw new IllegalArgumentException("Course already exists: " + course.getCourseCode());
+        }
+        courses.add(course);
     }
-    
-    public Course getCourse(String courseCode){
-        for(Course course : courses){
-            if(course.getCourseCode().equals(courseCode)){
+
+    // editCourse(course) - replaces the stored course that has the same code
+    public void editCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course cannot be null");
+        }
+        for (int i = 0; i < courses.size(); i++) {
+            if (courses.get(i).getCourseCode().equals(course.getCourseCode())) {
+                courses.set(i, course);
+                return;
+            }
+        }
+        throw new CourseNotFoundException("Course not found: " + course.getCourseCode());
+    }
+
+    public void removeCourse(Course course) {
+        if (!courses.remove(course)) {
+            throw new CourseNotFoundException("Course not found: " + course.getCourseCode());
+        }
+    }
+
+    public Course getCourse(String courseCode) {
+        for (Course course : courses) {
+            if (course.getCourseCode().equals(courseCode)) {
                 return course;
             }
         }
         return null;
     }
 
-    public String getCourseStats(Course course){
-        int Ap ,A ,Am, Bp, B, Bm, Cp, C, Cm, Dp, D, F;
+    // UML: getCourseStatistics(courseCode: String): String
+    public String getCourseStatistics(String courseCode) {
+        Course course = getCourse(courseCode);
+        if (course == null) {
+            throw new CourseNotFoundException("Course not found: " + courseCode);
+        }
+        return getCourseStats(course);
+    }
+
+    public String getCourseStats(Course course) {
+        int Ap, A, Am, Bp, B, Bm, Cp, C, Cm, Dp, D, F;
         Ap = A = Am = Bp = B = Bm = Cp = C = Cm = Dp = D = F = 0;
-        for (Grade grade : course.getGrades()){
+        int graded = 0;
+        for (Grade grade : course.getGrades()) {
+            if (grade == null) continue;            // not graded yet: don't count it as F
+            graded++;
             if (grade == Grade.AP) Ap++;
             else if (grade == Grade.A) A++;
             else if (grade == Grade.AM) Am++;
@@ -39,6 +80,10 @@ public class CourseUseCase extends GradingSystem{
             else if (grade == Grade.DP) Dp++;
             else if (grade == Grade.D) D++;
             else F++;
+        }
+
+        if (graded == 0) {
+            return "Course Statistics for " + course.getCourseTitle() + ":\nNo graded students yet.\n";
         }
 
         return "Course Statistics for " + course.getCourseTitle() + ":\n" +
@@ -54,8 +99,8 @@ public class CourseUseCase extends GradingSystem{
                 "D+: " + Dp + "\n" +
                 "D: " + D + "\n" +
                 "F: " + F + "\n" +
-                "Total Students: " + course.getGrades().size() + "\n" +
-                "Pass Rate: " + (course.getGrades().size() - F) * 100.0 / course.getGrades().size() + "%\n" +
-                "Fail Rate: " + F * 100.0 / course.getGrades().size() + "%\n";
+                "Total Students: " + graded + "\n" +
+                "Pass Rate: " + (graded - F) * 100.0 / graded + "%\n" +
+                "Fail Rate: " + F * 100.0 / graded + "%\n";
     }
 }
