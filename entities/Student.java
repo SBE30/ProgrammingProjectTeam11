@@ -10,7 +10,6 @@ public class Student extends Person {
     private int gradYear;
     private double GPA;
     private final UUID payCode;
-    private ArrayList<Course> courses = new ArrayList<>();
     private int creditHoursEnrolled;
     private ArrayList<Enrollment> enrollments = new ArrayList<>();
 
@@ -42,7 +41,17 @@ public class Student extends Person {
         return e == null ? null : e.getGrade();
     }
 
-    public ArrayList<Course> getCourses() { return courses; }
+    // current courses, taken from the active enrollments
+    public ArrayList<Course> getCourses() {
+        ArrayList<Course> result = new ArrayList<>();
+        for (Enrollment e : enrollments) {
+            if (e.isActive()) {
+                result.add(e.getCourse());
+            }
+        }
+        return result;
+    }
+
     public int getRegisteredCH() { return creditHoursEnrolled; }
     public int getAllTakenCH() { return creditHoursEnrolled; }
     public ArrayList<Enrollment> getEnrollments() { return enrollments; }
@@ -76,9 +85,8 @@ public class Student extends Person {
 
         Enrollment enrollment = new Enrollment(this, course);   // created here
         enrollments.add(enrollment);
-        courses.add(course);
         creditHoursEnrolled += course.getHours();
-        course.addStudentInternal(this);
+        course.addEnrollment(enrollment);                       // the course keeps its own list too
     }
 
     public void dropCourse(Course course) {
@@ -93,9 +101,8 @@ public class Student extends Person {
 
         enrollment.dropCourse(course);   // throws if the deadline passed
 
-        courses.remove(course);
         creditHoursEnrolled = Math.max(0, creditHoursEnrolled - course.getHours());
-        course.removeStudentInternal(this);
+        // the withdrawn enrollment stays in both lists as history; isActive() filters it out
     }
 
     // returns the most recent enrollment for the course, or null
@@ -111,6 +118,6 @@ public class Student extends Person {
     @Override
     public String toString() {
         return String.format("%s [%s] | GPA: %.2f | Courses: %d",
-                name, id.toString().substring(0, 8), getGPA(), courses.size());
+                name, id.toString().substring(0, 8), getGPA(), getCourses().size());
     }
 }
