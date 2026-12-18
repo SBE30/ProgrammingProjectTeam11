@@ -45,6 +45,12 @@ public class GradingSystem {
     public ArrayList<Course> getCourses() {
         return new ArrayList<>(courses);
     }
+    // Getters for use cases
+    public StatisticsUseCase getStatisticsUseCase() { return statisticsUseCase; }
+    public StudentUseCase getStudentUseCase() { return studentUseCase; }
+    public InstructorUseCase getInstructorUseCase() { return instructorUseCase; }
+    public CourseUseCase getCourseUseCase() { return courseUseCase; }
+    public GradingUseCase getGradingUseCase() { return gradingUseCase; }
 
     public void addAdministrator(Adminstrator administrator) {
         addUnique(administrators, administrator, "administrator");
