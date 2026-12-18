@@ -3,7 +3,7 @@ package entities;
 import enums.Role;
 import java.util.UUID;
 
-abstract class Person {
+public abstract class Person {
     protected UUID id;
     protected String name;
     protected String email;
@@ -29,4 +29,7 @@ abstract class Person {
     public void setName(String name) { this.name = name; }
     public void setEmail(String email) { this.email = email; }
     public void setPhone(String phone) { this.phone = phone; }
+    public boolean checkPassword(String input) {
+        return password != null && password.equals(input);
+    }
 }
