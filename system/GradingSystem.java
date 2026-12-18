@@ -4,6 +4,7 @@ import entities.Adminstrator;
 import entities.Course;
 import entities.Instructor;
 import entities.Student;
+import entities.Person;
 import java.util.ArrayList;
 import java.util.Objects;
 import useCases.CourseUseCase;
@@ -51,6 +52,20 @@ public class GradingSystem {
     public InstructorUseCase getInstructorUseCase() { return instructorUseCase; }
     public CourseUseCase getCourseUseCase() { return courseUseCase; }
     public GradingUseCase getGradingUseCase() { return gradingUseCase; }
+
+    public Person login(String email, String password) {
+        ArrayList<Person> everyone = new ArrayList<>();
+        everyone.addAll(students);
+        everyone.addAll(instructors);
+        everyone.addAll(administrators);
+
+        for (Person p : everyone) {
+            if (p.getEmail().equalsIgnoreCase(email) && p.checkPassword(password)) {
+                return p;
+            }
+        }
+        throw new IllegalArgumentException("Invalid email or password");
+    }
 
     public void addAdministrator(Adminstrator administrator) {
         addUnique(administrators, administrator, "administrator");
