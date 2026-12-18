@@ -1,0 +1,13 @@
+# JavaFX SDK: each person downloads their own for their operating system
+lib/javafx-sdk/
+
+# compiled output
+bin/
+out/
+*.class
+
+# VS Code Java server files
+.vscode/.history/
+.classpath
+.project
+.settings/
