@@ -85,7 +85,7 @@ public class Course {
 
     public Grade getGrade(UUID studentId) {
         Enrollment enrollment = getEnrollment(studentId);
-        return enrollment.getGrade();
+        return enrollment == null ? null : enrollment.getGrade();
     }
 
     public Map<UUID, Grade> getGradesPerStudent() {
@@ -137,17 +137,14 @@ public class Course {
         assessments.add(assessment);
     }
 
-    public double getTotalAssessmentWeight() {
-        double total = 0.0;
-        for (Assessment assessment : assessments) {
-            total += assessment.getWeight();
+    public void removeAssessment(Assessment assessment) {
+        if (assessments.remove(assessment)) {
+            for (Enrollment enrollment : enrollments) {
+                enrollment.removeAssessmentGrade(assessment);
+            }
         }
-        return total;
     }
 
-    public void removeEnrollment(Enrollment enrollment) {
-        enrollments.remove(enrollment);
-    }
     // package-private: only Student.takeCourse (same package) should call this
     void addEnrollment(Enrollment enrollment) {
         if (enrollment == null) {

@@ -11,3 +11,9 @@ out/
 .classpath
 .project
 .settings/
+# Windows JavaFX SDK
+lib/javafx-windows/
+
+# Local data backups
+grading-backup-*.properties
+grading-scores-backup-*.properties

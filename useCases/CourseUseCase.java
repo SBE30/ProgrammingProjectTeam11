@@ -4,6 +4,7 @@ import entities.Course;
 import enums.Grade;
 import exceptions.CourseNotFoundException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 
 public class CourseUseCase {
     private final ArrayList<Course> courses;   // the same list object GradingSystem owns
@@ -101,5 +102,23 @@ public class CourseUseCase {
                 "Total Students: " + graded + "\n" +
                 "Pass Rate: " + (graded - F) * 100.0 / graded + "%\n" +
                 "Fail Rate: " + F * 100.0 / graded + "%\n";
+    }
+    public String getGradeHistogram(Course course) {
+        EnumMap<Grade, Integer> counts = new EnumMap<>(Grade.class);
+        for (Grade grade : Grade.values()) {
+            counts.put(grade, 0);
+        }
+        for (Grade grade : course.getGrades()) {
+            if (grade != null) {
+                counts.merge(grade, 1, Integer::sum);
+            }
+        }
+        StringBuilder result = new StringBuilder("Grade distribution\n");
+        for (Grade grade : Grade.values()) {
+            int count = counts.get(grade);
+            result.append(grade).append(" | ").append("#".repeat(count))
+                    .append(" (").append(count).append(")\n");
+        }
+        return result.toString();
     }
 }

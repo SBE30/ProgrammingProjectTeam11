@@ -1,6 +1,9 @@
 package entities;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import enums.Role;
@@ -8,8 +11,7 @@ import enums.Grade;
 
 public class Student extends Person {
     private int gradYear;
-    private double GPA;
-    private final UUID payCode;
+    private UUID payCode;
     private int creditHoursEnrolled;
     private ArrayList<Enrollment> enrollments = new ArrayList<>();
 
@@ -18,9 +20,6 @@ public class Student extends Person {
         this.gradYear = gradYear;
         this.payCode = UUID.randomUUID();
     }
-
-    @Override
-    public Role getRole() { return Role.STUDENT; }
 
     public int getGradYear() { return gradYear; }
     public UUID getPayCode() { return payCode; }
@@ -53,7 +52,6 @@ public class Student extends Person {
     }
 
     public int getRegisteredCH() { return creditHoursEnrolled; }
-    public int getAllTakenCH() { return creditHoursEnrolled; }
     public ArrayList<Enrollment> getEnrollments() { return enrollments; }
 
     // GPA: points x credit hours over the graded, active enrollments
@@ -68,8 +66,7 @@ public class Student extends Person {
                 totalHours += hours;
             }
         }
-        GPA = totalHours == 0 ? 0.0 : totalPoints / totalHours;
-        return GPA;
+        return totalHours == 0 ? 0.0 : totalPoints / totalHours;
     }
 
     public void takeCourse(Course course) {
@@ -89,6 +86,29 @@ public class Student extends Person {
         course.addEnrollment(enrollment);                       // the course keeps its own list too
     }
 
+    public void restorePayCode(UUID payCode) {
+        this.payCode = Objects.requireNonNull(payCode);
+    }
+
+    public Enrollment restoreEnrollment(Course course, UUID id, LocalDate date,
+            LocalDate deadline, String status,
+            Map<Assessment, Grade> grades, Grade directGrade) {
+        if (!Enrollment.ACTIVE.equals(status) && !Enrollment.WITHDRAWN.equals(status)) {
+            throw new IllegalArgumentException("Invalid enrollment status.");
+        }
+        Enrollment enrollment = new Enrollment(this, course, id, date, deadline, Enrollment.ACTIVE);
+        grades.forEach(enrollment::setAssessmentGrade);
+        if (grades.isEmpty() && directGrade != null) {
+            enrollment.setGrade(directGrade);
+        }
+        enrollment.setEnrollmentStatus(status);
+        course.addEnrollment(enrollment);
+        enrollments.add(enrollment);
+        if (enrollment.isActive()) {
+            creditHoursEnrolled += course.getCreditHours();
+        }
+        return enrollment;
+    }
     public void dropCourse(Course course) {
         if (course == null) {
             throw new IllegalArgumentException("Course cannot be null");

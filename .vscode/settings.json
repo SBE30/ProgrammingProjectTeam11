@@ -1,0 +1,9 @@
+{
+    "java.project.sourcePaths": [
+        "${workspaceFolder}"
+    ],
+    "java.project.outputPath": "${workspaceFolder}/bin",
+    "java.project.referencedLibraries": [
+        "lib/javafx-sdk/lib/*.jar"
+    ]
+}

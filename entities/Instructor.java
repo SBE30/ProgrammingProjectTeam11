@@ -23,11 +23,6 @@ public class Instructor extends Person {
         this.courses = new ArrayList<>();
     }
 
-    @Override
-    public Role getRole() {
-        return Role.INSTRUCTOR;
-    }
-
     public AcademicTitle getTitle() {
         return title;
     }
@@ -52,6 +47,10 @@ public class Instructor extends Person {
             courses.add(course);
         }
         return new ArrayList<>(courses);
+    }
+
+    public void removeCourse(Course course) {
+        courses.remove(course);
     }
 
     public ArrayList<Course> getCoursesTaughtBy() {

@@ -2,7 +2,9 @@ package entities;
 
 import enums.Grade;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class Enrollment {
@@ -11,45 +13,57 @@ public class Enrollment {
     public static final String WITHDRAWN = "WITHDRAWN";
     private static final int WITHDRAW_PERIOD_DAYS = 14;   
 
-    private final UUID enrollmentId;
+    private UUID enrollmentId;
     private final Student student;
     private Course course;
     private LocalDate date;
     private Grade grade;                    // null until graded
     private String enrollmentStatus;
     private LocalDate withdrawDeadline;
-    private final ArrayList<Assessment> gradedAssessments = new ArrayList<>();
-    private final ArrayList<Grade> assessmentGrades = new ArrayList<>();   // same positions as above
+    private final Map<Assessment, Grade> assessmentGrades = new LinkedHashMap<>();
 
-    public void setAssessmentGrade(Assessment a, Grade g) {
+    public void setAssessmentGrade(Assessment assessment, Grade grade) {
         if (!isActive()) {
             throw new IllegalStateException("Cannot grade a withdrawn enrollment");
         }
-        int i = gradedAssessments.indexOf(a);
-        if (i >= 0) {
-            assessmentGrades.set(i, g);          // re-grading replaces the old grade
-        } else {
-            gradedAssessments.add(a);
-            assessmentGrades.add(g);
+        if (assessment == null || grade == null || !course.getAllAssessments().contains(assessment)) {
+            throw new IllegalArgumentException("Assessment and grade must belong to this course.");
         }
+        assessmentGrades.put(assessment, grade);
         recalculateGrade();
     }
 
-    public Grade getAssessmentGrade(Assessment a) {
-        int i = gradedAssessments.indexOf(a);
-        return i >= 0 ? assessmentGrades.get(i) : null;     // null = not graded yet
+    void removeAssessmentGrade(Assessment assessment) {
+        if (assessmentGrades.remove(assessment) != null) {
+            recalculateGrade();
+        }
     }
 
-    // weighted average of grade points over the graded assessments
+    public Grade getAssessmentGrade(Assessment assessment) {
+        return assessmentGrades.get(assessment);
+    }
+
+    // Calculate the overall grade from the graded assessments.
     private void recalculateGrade() {
-        double points = 0.0;
-        double weights = 0.0;
-        for (int i = 0; i < gradedAssessments.size(); i++) {
-            double w = gradedAssessments.get(i).getWeight();
-            points += assessmentGrades.get(i).getPoints() * w;
-            weights += w;
+        double points = 0;
+        double weights = 0;
+        Grade commonGrade = null;
+        boolean sameGrade = true;
+        for (Map.Entry<Assessment, Grade> entry : assessmentGrades.entrySet()) {
+            if (commonGrade == null) {
+                commonGrade = entry.getValue();
+            } else if (commonGrade != entry.getValue()) {
+                sameGrade = false;
+            }
+            double weight = entry.getKey().getWeight();
+            points += entry.getValue().getPoints() * weight;
+            weights += weight;
         }
-        grade = weights == 0 ? null : Grade.fromPoints(points / weights);
+        if (weights <= 0 || !Double.isFinite(weights) || !Double.isFinite(points)) {
+            grade = null;
+        } else {
+            grade = sameGrade ? commonGrade : Grade.fromPoints(points / weights);
+        }
     }
 
     Enrollment(Student student, Course course) {
@@ -59,6 +73,14 @@ public class Enrollment {
         this.enrollmentId = UUID.randomUUID();
         this.student = student;
         enrollStudentInCourse(course);
+    }
+
+    Enrollment(Student student, Course course, UUID id, LocalDate date, LocalDate deadline, String status) {
+        this(student, course);
+        this.enrollmentId = Objects.requireNonNull(id);
+        this.date = Objects.requireNonNull(date);
+        this.withdrawDeadline = Objects.requireNonNull(deadline);
+        this.enrollmentStatus = status;
     }
 
     // ---------- enrolling and withdrawing ----------
@@ -93,6 +115,9 @@ public class Enrollment {
         if (WITHDRAWN.equals(enrollmentStatus)) {
             throw new IllegalStateException("Cannot grade a withdrawn enrollment");
         }
+        if (!assessmentGrades.isEmpty()) {
+            throw new IllegalStateException("Final grade is calculated from assessment grades.");
+        }
         this.grade = grade;
     }
 
@@ -105,16 +130,13 @@ public class Enrollment {
     public UUID getEnrollmentID() { return enrollmentId; }
     public Student getStudent() { return student; }
     public Course getCourse() { return course; }
-    public void setCourse(Course course) { this.course = course; }
     public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
     public String getEnrollmentStatus() { return enrollmentStatus; }
     public void setEnrollmentStatus(String status) { this.enrollmentStatus = status; }
     public LocalDate getWithdrawDeadline() { return withdrawDeadline; }
-    public Enrollment getEnrollInfo() { return this; }
     public boolean isActive() {
-    return ACTIVE.equals(enrollmentStatus); 
-}
+        return ACTIVE.equals(enrollmentStatus);
+    }
 
     @Override
     public String toString() {

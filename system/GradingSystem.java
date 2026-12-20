@@ -5,6 +5,7 @@ import entities.Course;
 import entities.Instructor;
 import entities.Student;
 import entities.Person;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
 import useCases.CourseUseCase;
@@ -52,6 +53,11 @@ public class GradingSystem {
     public InstructorUseCase getInstructorUseCase() { return instructorUseCase; }
     public CourseUseCase getCourseUseCase() { return courseUseCase; }
     public GradingUseCase getGradingUseCase() { return gradingUseCase; }
+
+    // Save changes made through the application to the current data file.
+    public void save() throws IOException {
+        GradingStore.save(this, GradingStore.defaultPath());
+    }
 
     public Person login(String email, String password) {
         ArrayList<Person> everyone = new ArrayList<>();

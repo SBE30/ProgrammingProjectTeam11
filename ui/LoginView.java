@@ -25,7 +25,7 @@ public class LoginView {
     }
 
     public void show() {
-        Label title = new Label("Student Grading System");
+        Label title = new Label("Grading System");
         title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
 
         TextField emailField = new TextField();
@@ -46,7 +46,7 @@ public class LoginView {
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(30));
 
-        stage.setScene(new Scene(root, 900, 600));
+        stage.setScene(new Scene(root));
     }
 
     private void handleLogin(String email, String password) {

@@ -12,14 +12,13 @@ public class Adminstrator extends Person {
         super(name, email, phone, Role.ADMINISTRATOR, password);
     }
 
-    @Override
-    public Role getRole() {
-        return Role.ADMINISTRATOR;
-    }
-
     public void setInstructor(Instructor instructor, Course course) {
         Objects.requireNonNull(instructor, "instructor is null");
         Objects.requireNonNull(course, "course is null");
+        Instructor previous = course.getInstructor();
+        if (previous != null && previous != instructor) {
+            previous.removeCourse(course);
+        }
         course.setInstructor(instructor);
         instructor.addCourse(course);
     }
@@ -43,10 +42,10 @@ public class Adminstrator extends Person {
     // unlinks the instructor from his courses; InstructorUseCase removes him from the list
     public void withdrawInstructor(Instructor instructor) {
         Objects.requireNonNull(instructor, "instructor is null");
-        for (Course course : new ArrayList<>(instructor.getCoursesTaughtBy())) {
+        for (Course course : instructor.getCoursesTaughtBy()) {
             course.setInstructor(null);
+            instructor.removeCourse(course);
         }
-        instructor.getCoursesTaughtBy().clear();
     }
 
     public String[] getCourseInfo(Course course) {
@@ -80,7 +79,7 @@ public class Adminstrator extends Person {
         Objects.requireNonNull(course, "course is null");
         Instructor instructor = course.getInstructor();
         if (instructor != null) {
-            instructor.getCoursesTaughtBy().remove(course);
+            instructor.removeCourse(course);
         }
         course.setInstructor(null);
     }

@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Student Grading System (Linux / WSLg)",
+            "request": "launch",
+            "mainClass": "Main",
+            "cwd": "${workspaceFolder}",
+            "vmArgs": "--module-path=${workspaceFolder}/lib/javafx-sdk/lib --add-modules=javafx.controls,javafx.fxml"
+        }
+    ]
+}

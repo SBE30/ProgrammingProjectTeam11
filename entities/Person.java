@@ -9,7 +9,7 @@ public abstract class Person {
     protected String email;
     protected String password;
     protected String phone;
-    protected Role role;
+    protected final Role role;
     
 
     public Person(String name, String email, String phone, Role role, String password) {
@@ -21,7 +21,7 @@ public abstract class Person {
         this.password = password;
     }
 
-    public Role getRole(){ return role; };
+    public Role getRole() { return role; }
     public String getName() { return name; }
     public UUID getId() { return id; }
     public String getEmail() { return email; }
@@ -31,5 +31,15 @@ public abstract class Person {
     public void setPhone(String phone) { this.phone = phone; }
     public boolean checkPassword(String input) {
         return password != null && password.equals(input);
+    }
+    public String getPassword() { return password; }
+
+    // Used when restoring a saved record.
+    public void restoreIdentity(UUID id, String password) {
+        if (id == null || password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Invalid saved identity.");
+        }
+        this.id = id;
+        this.password = password;
     }
 }
