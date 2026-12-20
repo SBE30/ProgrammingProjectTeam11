@@ -100,7 +100,7 @@ public class StudentView {
         coursesTable.getColumns().add(column("Title", 0.35, Course::getCourseTitle));
         coursesTable.getColumns().add(column("Instructor", 0.22, Course::getInstructorName));
         coursesTable.getColumns().add(column("Credit Hours", 0.14,
-                c -> String.valueOf(c.getCreditHours())));
+                c -> Integer.toString(c.getCreditHours())));
         coursesTable.getColumns().add(column("Grade", 0.12, this::gradeText));
     }
 

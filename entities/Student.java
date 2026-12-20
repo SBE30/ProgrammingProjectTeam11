@@ -1,10 +1,9 @@
 package entities;
 
+import enums.Grade;
+import enums.Role;
 import java.util.ArrayList;
 import java.util.UUID;
-
-import enums.Role;
-import enums.Grade;
 
 public class Student extends Person {
     private int gradYear;
@@ -114,6 +113,30 @@ public class Student extends Person {
         }
         return null;
     }
+    public String getReportCard() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("REPORT CARD - ").append(name).append(" [").append(id).append("]\n");
+    sb.append("-----------------------------------------------------\n");
+
+    int count = 0;
+    for (Enrollment e : enrollments) {
+        if (!e.isActive()) continue;              // current courses only
+        Course c = e.getCourse();
+        Grade g = e.getGrade();
+        String gradeText = (g == null) ? "Not graded" : g + " (" + g.getPoints() + ")";
+        sb.append(String.format("%-10s %-28s %2d CH  %s%n",
+                c.getCourseCode(), c.getCourseTitle(), c.getCreditHours(), gradeText));
+        count++;
+    }
+
+    if (count == 0) {
+        sb.append("No current courses.\n");
+    }
+
+    sb.append("-----------------------------------------------------\n");
+    sb.append(String.format("GPA: %.2f | Credit hours: %d%n", getGPA(), creditHoursEnrolled));
+    return sb.toString();
+}
 
     @Override
     public String toString() {
