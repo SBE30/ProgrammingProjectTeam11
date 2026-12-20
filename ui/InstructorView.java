@@ -1,5 +1,13 @@
 package ui;
 
+import enums.AssessmentType;
+import java.time.LocalDate;
+import java.util.Optional;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import entities.Assessment;
 import entities.Course;
 import entities.Enrollment;
@@ -76,17 +84,34 @@ public class InstructorView {
 
     // ---------- layout builders ----------
 
-    private VBox buildHeader() {
+    private HBox buildHeader() {
         Label title = new Label("Instructor Dashboard");
         title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
 
         Label info = new Label(instructor.getName() + "  |  " + instructor.getTitle()
                 + "  |  " + instructor.getDept() + "  |  " + instructor.getEmail());
 
-        VBox header = new VBox(4, title, info);
+        VBox heading = new VBox(4, title, info);
+        Button logout = new Button("Logout");
+        logout.setOnAction(e -> onLogout());
+
+        HBox header = new HBox(15, heading, logout);
+        header.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(heading, Priority.ALWAYS);
         header.setPadding(new Insets(15, 20, 15, 20));
         header.setStyle("-fx-background-color: #f4f4f4; -fx-border-color: #dddddd; -fx-border-width: 0 0 1 0;");
         return header;
+    }
+
+    private void onLogout() {
+        try {
+            if (AlertHelper.confirm("Log out?")) {
+                new LoginView(system, stage).show();
+                stage.setTitle("Student Grading System");
+            }
+        } catch (RuntimeException e) {
+            AlertHelper.showError(e.getMessage());
+        }
     }
 
     private VBox buildCoursesPanel() {
@@ -183,10 +208,16 @@ public class InstructorView {
         HBox controls = new HBox(10, assessmentCombo, gradeCombo, setGradeButton);
         controls.setAlignment(Pos.CENTER_LEFT);
 
-        VBox box = new VBox(8, title, controls);
+        Button addAssessmentButton = new Button("Add Assessment");
+        addAssessmentButton.disableProperty().bind(
+                coursesList.getSelectionModel().selectedItemProperty().isNull());
+        addAssessmentButton.setOnAction(e -> handleAddAssessment());
+
+        VBox box = new VBox(8, title, controls, addAssessmentButton);
         box.setPadding(new Insets(10, 0, 0, 0));
         return box;
     }
+    
 
     private VBox buildStatsPanel() {
         Label statsTitle = new Label("Course Statistics");
@@ -306,6 +337,77 @@ public class InstructorView {
         } catch (RuntimeException ex) {     // e.g. CourseNotFoundException
             statsArea.clear();
             showError("Could not load statistics: " + ex.getMessage());
+        }
+    }
+    private void handleAddAssessment() {
+        Course course = coursesList.getSelectionModel().getSelectedItem();
+        if (course == null) {
+            showError("Please select a course first.");
+            return;
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(stage);
+        dialog.setTitle("Add Assessment - " + course.getCourseCode());
+
+        TextField titleField = new TextField();
+        TextField weightField = new TextField();
+        weightField.setPromptText("e.g. 20");
+        DatePicker deadlinePicker = new DatePicker();
+        ComboBox<AssessmentType> typeCombo = new ComboBox<>();
+        typeCombo.getItems().setAll(AssessmentType.values());
+        typeCombo.setPromptText("Select type");
+
+        GridPane form = new GridPane();
+        form.setHgap(10);
+        form.setVgap(10);
+        form.setPadding(new Insets(12));
+        form.addRow(0, new Label("Title"), titleField);
+        form.addRow(1, new Label("Weight"), weightField);
+        form.addRow(2, new Label("Deadline"), deadlinePicker);
+        form.addRow(3, new Label("Type"), typeCombo);
+        dialog.getDialogPane().setContent(form);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        // validate the typed input before the dialog closes, so a mistake keeps it open
+        dialog.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(
+                javafx.event.ActionEvent.ACTION, event -> {
+                    String title = titleField.getText().trim();
+                    if (title.isEmpty() || weightField.getText().trim().isEmpty()
+                            || typeCombo.getValue() == null) {
+                        event.consume();
+                        showError("Enter a title, a weight and a type.");
+                        return;
+                    }
+                    try {
+                        Double.parseDouble(weightField.getText().trim());
+                    } catch (NumberFormatException e) {
+                        event.consume();
+                        showError("Weight must be a number.");
+                        return;
+                    }
+                    if (course.getAssessment(title) != null) {
+                        event.consume();
+                        showError("This course already has an assessment called \"" + title + "\".");
+                    }
+                });
+
+        Optional<ButtonType> result = dialog.showAndWait();
+        if (!result.isPresent() || result.get() != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            LocalDate deadline = deadlinePicker.getValue();          // may be null
+            Assessment assessment = new Assessment(titleField.getText().trim(),
+                    Double.parseDouble(weightField.getText().trim()), deadline, typeCombo.getValue());
+            course.addAssessment(assessment);
+
+            assessmentCombo.getItems().setAll(course.getAllAssessments());
+            assessmentCombo.getSelectionModel().select(assessment);
+            showInfo("Added \"" + assessment.getTitle() + "\" to " + course.getCourseCode() + ".");
+        } catch (RuntimeException ex) {       // e.g. weight not positive
+            showError("Could not add assessment: " + ex.getMessage());
         }
     }
 
